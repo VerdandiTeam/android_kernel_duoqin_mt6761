@@ -90,6 +90,7 @@ ifneq ($(KERNELRELEASE),)
         export MTK_COMBO_CHIP=CONNAC
         export WLAN_CHIP_ID=6765
         export MTK_ANDROID_WMT=y
+        export MTK_ANDROID_EMI=y
         export MTK_WLAN_SERVICE=yes
         # mt6761 shares the mt6765 connsys platform code
         export TARGET_BOARD_PLATFORM_WMT=mt6765
