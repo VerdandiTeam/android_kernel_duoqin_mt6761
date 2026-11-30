@@ -84,6 +84,18 @@ ifneq ($(KERNELRELEASE),)
         obj-y += wmt_drv/
         obj-y += wmt_chrdev_wifi/
         obj-y += wlan_drv_gen4m/
+    else
+        # Connectivity drivers (WMT, Wi-Fi char dev, gen4m Wi-Fi) as modules
+        export CONFIG_MTK_COMBO_WIFI_HIF=axi
+        export MTK_COMBO_CHIP=CONNAC
+        export WLAN_CHIP_ID=6765
+        export MTK_ANDROID_WMT=y
+        export MTK_WLAN_SERVICE=yes
+        # mt6761 shares the mt6765 connsys platform code
+        export TARGET_BOARD_PLATFORM_WMT=mt6765
+        obj-y += wmt/
+        obj-$(CONFIG_MTK_COMBO_WIFI) += wlan/adaptor/
+        obj-$(CONFIG_MTK_COMBO_WIFI) += wlan/gen4m/
     endif
 
 # Otherwise we were called directly from the command line;
