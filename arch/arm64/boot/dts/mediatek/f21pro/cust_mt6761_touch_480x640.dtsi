@@ -18,9 +18,20 @@
 	pinctrl-4 = <&ctp_ts_reset_suspend>;
 	pinctrl-5 = <&ctp_ts_reset_active>;
 
-	gt1151@14 {
-		compatible = "goodix,gt1151";
-		reg = <0x14>;
+	/* Silead GSL3680, firmware uploaded by the driver on every power-on */
+	touchscreen@40 {
+		compatible = "silead,gsl1680";
+		reg = <0x40>;
+		interrupt-parent = <&pio>;
+		interrupts = <0 IRQ_TYPE_EDGE_FALLING>;
+		power-gpios = <&pio 174 GPIO_ACTIVE_HIGH>;
+		avdd-supply = <&mt_pmic_vldo28_ldo_reg>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&ctp_ts_int_active>;
+		firmware-name = "gsl3680-duoqin-f21pro.fw";
+		touchscreen-size-x = <480>;
+		touchscreen-size-y = <640>;
+		silead,max-fingers = <10>;
 		status = "okay";
 	};
 };
