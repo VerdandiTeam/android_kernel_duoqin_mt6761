@@ -32,6 +32,7 @@
 		touchscreen-size-x = <480>;
 		touchscreen-size-y = <640>;
 		silead,max-fingers = <10>;
+                touchscreen-swapped-x-y;
 		status = "okay";
 	};
 };
