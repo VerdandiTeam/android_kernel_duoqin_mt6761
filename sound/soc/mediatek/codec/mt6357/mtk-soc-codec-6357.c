@@ -3675,6 +3675,9 @@ static int Ext_Speaker_Amp_Set(struct snd_kcontrol *kcontrol,
 #endif
 /*AKITA-5 - end */
 		Ext_Speaker_Amp_Change(true);
+#if IS_ENABLED(CONFIG_SND_SOC_AW87XXX)
+		aw87xxx_set_profile(0, "Music");
+#endif
 		mCodec_data->mAudio_Ana_DevicePower
 			[AUDIO_ANALOG_DEVICE_OUT_EXTSPKAMP] =
 		    ucontrol->value.integer.value[0];
@@ -3688,6 +3691,9 @@ static int Ext_Speaker_Amp_Set(struct snd_kcontrol *kcontrol,
 		aw87519_amp_rch_off();
 #endif
 /*AKITA-5 - end */
+#if IS_ENABLED(CONFIG_SND_SOC_AW87XXX)
+		aw87xxx_set_profile(0, "Off");
+#endif
 
 		Ext_Speaker_Amp_Change(false);
 	}
