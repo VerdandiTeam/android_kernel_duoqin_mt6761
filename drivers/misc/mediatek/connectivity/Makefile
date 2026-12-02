@@ -97,6 +97,7 @@ ifneq ($(KERNELRELEASE),)
         obj-y += wmt/
         obj-$(CONFIG_MTK_COMBO_WIFI) += wlan/adaptor/
         obj-$(CONFIG_MTK_COMBO_WIFI) += wlan/gen4m/
+        obj-$(CONFIG_MTK_COMBO_BT) += bt/
     endif
 
 # Otherwise we were called directly from the command line;
