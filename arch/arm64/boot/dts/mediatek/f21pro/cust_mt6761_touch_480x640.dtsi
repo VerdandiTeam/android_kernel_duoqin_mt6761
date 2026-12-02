@@ -29,8 +29,8 @@
 		pinctrl-names = "default";
 		pinctrl-0 = <&ctp_ts_int_active>;
 		firmware-name = "gsl3680-duoqin-f21pro.fw";
-		touchscreen-size-x = <480>;
-		touchscreen-size-y = <640>;
+		touchscreen-size-x = <640>;
+		touchscreen-size-y = <480>;
 		silead,max-fingers = <10>;
                 touchscreen-swapped-x-y;
 		status = "okay";
