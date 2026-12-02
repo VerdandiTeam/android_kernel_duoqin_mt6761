@@ -188,6 +188,11 @@ static void silead_ts_read_data(struct i2c_client *client)
 		touch_nr++;
 	}
 
+        for (i = 0; i < touch_nr; i++) {
+                data->pos[i].x = clamp_val((int)data->pos[i].x - 17, 0, 548) * 479 / 548;
+                data->pos[i].y = clamp_val((int)data->pos[i].y - 17, 0, 740) * 639 / 740;
+        }
+
 	input_mt_assign_slots(input, data->slots, data->pos, touch_nr, 0);
 
 	for (i = 0; i < touch_nr; i++) {
