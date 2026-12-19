@@ -23,7 +23,7 @@
 
 #define AW87XXX_FW_NAME_MAX		(64)
 #define AW_NAME_BUF_MAX			(64)
-#define AW_LOAD_FW_RETRIES		(3)
+#define AW_LOAD_FW_RETRIES		(30)
 
 #define AW_DEV_REG_RD_ACCESS		(1 << 0)
 #define AW_DEV_REG_WR_ACCESS		(1 << 1)
