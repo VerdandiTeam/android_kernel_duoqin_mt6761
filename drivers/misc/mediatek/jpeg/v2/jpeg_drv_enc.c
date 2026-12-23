@@ -503,14 +503,9 @@ unsigned int jpeg_drv_enc_set_offset_addr(unsigned int offset)
 	return 1;
 }
 
-unsigned int jpeg_drv_enc_set_dst_buff(struct ion_client *pIonClient,
-		 int dstFd, unsigned int stall_size,
-		 unsigned int init_offset, unsigned int offset_mask)
+unsigned int jpeg_drv_enc_set_dst_addr(dma_addr_t dst_addr,
+		 unsigned int stall_size, unsigned int offset_mask)
 {
-	struct ion_handle *handle = NULL;
-	dma_addr_t dst_addr = 0;
-	unsigned int bufSize = 0;
-
 	if (stall_size < 624) {
 		JPEG_MSG("JPGENC:stall size less than 624 to write %d\n",
 		 stall_size);
@@ -521,6 +516,26 @@ unsigned int jpeg_drv_enc_set_dst_buff(struct ion_client *pIonClient,
 		JPEG_MSG("JPEGENC: set offset addr %x\n", offset_mask);
 		/* return 0; */
 	}
+
+	IMG_REG_WRITE((0 & (~0xF)), REG_ADDR_JPEG_ENC_OFFSET_ADDR);
+
+	IMG_REG_WRITE((offset_mask & 0xF), REG_ADDR_JPEG_ENC_BYTE_OFFSET_MASK);
+
+	IMG_REG_WRITE((dst_addr & (~0xF)), REG_ADDR_JPEG_ENC_DST_ADDR0);
+
+	IMG_REG_WRITE(((dst_addr + stall_size) & (~0xF)),
+		 REG_ADDR_JPEG_ENC_STALL_ADDR0);
+
+	return 1;
+}
+
+unsigned int jpeg_drv_enc_set_dst_buff(struct ion_client *pIonClient,
+		 int dstFd, unsigned int stall_size,
+		 unsigned int init_offset, unsigned int offset_mask)
+{
+	struct ion_handle *handle = NULL;
+	dma_addr_t dst_addr = 0;
+	unsigned int bufSize = 0;
 
 	handle = jpeg_ion_import_handle(pIonClient, dstFd);
 	if (handle == NULL) {
@@ -540,19 +555,7 @@ unsigned int jpeg_drv_enc_set_dst_buff(struct ion_client *pIonClient,
 	dst_addr += init_offset;
 	JPEG_MSG("dst_addr 0x%p  offset 0x%x line %d\n", dst_addr, init_offset, __LINE__);
 
-
-
-	IMG_REG_WRITE((0 & (~0xF)), REG_ADDR_JPEG_ENC_OFFSET_ADDR);
-
-	IMG_REG_WRITE((offset_mask & 0xF), REG_ADDR_JPEG_ENC_BYTE_OFFSET_MASK);
-
-	IMG_REG_WRITE((dst_addr & (~0xF)), REG_ADDR_JPEG_ENC_DST_ADDR0);
-
-	IMG_REG_WRITE(((dst_addr + stall_size) & (~0xF)),
-		 REG_ADDR_JPEG_ENC_STALL_ADDR0);
-
-
-	return 1;
+	return jpeg_drv_enc_set_dst_addr(dst_addr, stall_size, offset_mask);
 }
 
 /* 0:JPG mode, 1:JFIF/EXIF mode */

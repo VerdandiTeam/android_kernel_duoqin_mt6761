@@ -962,6 +962,7 @@ static int jpeg_enc_ioctl(unsigned int cmd, unsigned long arg,
 
 		/* configure the register */
 	case JPEG_ENC_IOCTL_CONFIG:
+	case JPEG_ENC_IOCTL_CONFIG_ADDR:
 		if (*pStatus != JPEG_ENC_PROCESS) {
 			JPEG_WRN("This process can not access encoder");
 			return -EFAULT;
@@ -974,8 +975,8 @@ static int jpeg_enc_ioctl(unsigned int cmd, unsigned long arg,
 		}
 
 		/* copy input parameters */
-		if (copy_from_user(&cfgEnc, (void *)arg,
-				 sizeof(struct JPEG_ENC_DRV_IN))) {
+		memset(&cfgEnc, 0, sizeof(cfgEnc));
+		if (copy_from_user(&cfgEnc, (void *)arg, _IOC_SIZE(cmd))) {
 			JPEG_MSG("[JPGDRV]Encoder : Copy from user error\n");
 			return -EFAULT;
 		}
@@ -1061,14 +1062,20 @@ static int jpeg_enc_ioctl(unsigned int cmd, unsigned long arg,
 			 cfgEnc.srcFd,
 			 cfgEnc.srcFd2);
 
-		ret =
-		    jpeg_drv_enc_set_src_buf(g_jpeg_ion_client,
-						 cfgEnc.encFormat,
-					     cfgEnc.imgStride,
-					     cfgEnc.memStride,
-					     cfgEnc.memHeight,
-					     cfgEnc.srcFd,
-					     cfgEnc.srcFd2);
+		if (cmd == JPEG_ENC_IOCTL_CONFIG_ADDR) {
+			ret = jpeg_drv_enc_set_image_stride(cfgEnc.imgStride);
+			ret &= jpeg_drv_enc_set_memory_stride(cfgEnc.memStride);
+			ret &= jpeg_drv_enc_set_luma_addr(cfgEnc.srcBufferAddr);
+			ret &= jpeg_drv_enc_set_chroma_addr(cfgEnc.srcChromaAddr);
+		} else {
+			ret = jpeg_drv_enc_set_src_buf(g_jpeg_ion_client,
+						       cfgEnc.encFormat,
+						       cfgEnc.imgStride,
+						       cfgEnc.memStride,
+						       cfgEnc.memHeight,
+						       cfgEnc.srcFd,
+						       cfgEnc.srcFd2);
+		}
 		if (ret == 0) {
 			JPEG_MSG("[JPGDRV]Enc set srouce buffer failed\n");
 			return -EFAULT;
@@ -1089,12 +1096,18 @@ static int jpeg_enc_ioctl(unsigned int cmd, unsigned long arg,
 			 cfgEnc.dstFd);
 
 
-		ret =
-		    jpeg_drv_enc_set_dst_buff(g_jpeg_ion_client,
-						  cfgEnc.dstFd,
-					      cfgEnc.dstBufferSize,
-					      cfgEnc.dstBufAddrOffset,
-					      cfgEnc.dstBufAddrOffsetMask);
+		if (cmd == JPEG_ENC_IOCTL_CONFIG_ADDR)
+			ret = jpeg_drv_enc_set_dst_addr(
+					cfgEnc.dstBufferAddr +
+					cfgEnc.dstBufAddrOffset,
+					cfgEnc.dstBufferSize,
+					cfgEnc.dstBufAddrOffsetMask);
+		else
+			ret = jpeg_drv_enc_set_dst_buff(g_jpeg_ion_client,
+							cfgEnc.dstFd,
+							cfgEnc.dstBufferSize,
+							cfgEnc.dstBufAddrOffset,
+							cfgEnc.dstBufAddrOffsetMask);
 		if (ret == 0) {
 			JPEG_MSG("[JPGDRV]Enc set dst buffer failed\n");
 			return -EFAULT;
@@ -1456,6 +1469,7 @@ static long compat_jpeg_ioctl(
 	case JPEG_DEC_IOCTL_RESUME:
 	case JPEG_DEC_IOCTL_FLUSH_CMDQ:
 	case JPEG_ENC_IOCTL_CONFIG:
+	case JPEG_ENC_IOCTL_CONFIG_ADDR:
 		return filp->f_op->unlocked_ioctl(
 			filp, cmd,
 			 (unsigned long)compat_ptr(arg));
@@ -1486,6 +1500,7 @@ static long jpeg_unlocked_ioctl(
 #endif
 	case JPEG_ENC_IOCTL_INIT:
 	case JPEG_ENC_IOCTL_CONFIG:
+	case JPEG_ENC_IOCTL_CONFIG_ADDR:
 	case JPEG_ENC_IOCTL_WAIT:
 	case JPEG_ENC_IOCTL_DEINIT:
 	case JPEG_ENC_IOCTL_START:
