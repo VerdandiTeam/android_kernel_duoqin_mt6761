@@ -157,6 +157,22 @@ struct IMGSENSOR_HW_POWER_SEQ sensor_power_sequence[] = {
 		},
 	},
 #endif
+#if defined(SP2507_MIPI_RAW)
+	/* stock F21 Pro sequence */
+	{
+		SENSOR_DRVNAME_SP2507_MIPI_RAW,
+		{
+			{PDN, Vol_Low, 0},
+			{RST, Vol_Low, 0},
+			{DOVDD, Vol_1800, 0},
+			{DVDD, Vol_1200, 2},
+			{AVDD, Vol_2800, 7},
+			{PDN, Vol_High, 6},
+			{SensorMCLK, Vol_High, 0},
+			{RST, Vol_High, 12},
+		},
+	},
+#endif
 /* GC */
 #if defined(GC5035_MIPI_RAW)
 	{

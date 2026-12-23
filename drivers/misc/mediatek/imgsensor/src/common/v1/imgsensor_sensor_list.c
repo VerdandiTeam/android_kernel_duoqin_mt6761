@@ -665,6 +665,12 @@ struct IMGSENSOR_INIT_FUNC_LIST kdSensorList[MAX_NUM_OF_SUPPORT_SENSOR] = {
 	SENSOR_DRVNAME_SP250A_MIPI_RAW,
 	SP250A_MIPI_RAW_SensorInit},
 #endif
+/* the stock HAL indexes its sensor list by this order: sp2507, sp5508 */
+#if defined(SP2507_MIPI_RAW)
+	{OV02B10_SENSOR_ID,
+	SENSOR_DRVNAME_SP2507_MIPI_RAW,
+	OV02B10_MIPI_RAW_SensorInit},
+#endif
 #if defined(SP5508_MIPI_RAW)
 	{SP5508_SENSOR_ID,
 	SENSOR_DRVNAME_SP5508_MIPI_RAW,
